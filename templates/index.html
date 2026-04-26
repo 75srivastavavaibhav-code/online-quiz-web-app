@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz Lobby</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <div class="lobby-container">
+            
+            <div class="lobby-header">
+                <h1>Welcome, {{ user.display_name }}!</h1>
+                <div>
+                    <a href="{{ url_for('profile') }}" class="profile-link">Profile</a>
+                    <a href="{{ url_for('logout') }}" class="logout-link">Logout</a>
+                </div>
+            </div>
+
+            <!-- Display flash messages -->
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    <div class="flash-messages">
+                    {% for category, message in messages %}
+                        <div class="flash {{ category }}">{{ message }}</div>
+                    {% endfor %}
+                    </div>
+                {% endif %}
+            {% endwith %}
+
+            <!-- Invitation Section -->
+            {% if invitations %}
+            <div class="invitations">
+                <h2>Pending Invitations</h2>
+                {% for inv in invitations %}
+                <div class="invitation-card">
+                    <span><b>{{ inv.sender_name }}</b> ({{ inv.topic }})</span>
+                    <form action="{{ url_for('join_room_via_invite') }}" method="POST" style="display:inline;">
+                        <input type="hidden" name="room_code" value="{{ inv.room_code }}">
+                        <button type="submit" class="btn btn-primary btn-sm">Join Now</button>
+                    </form>
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            <!-- Main Lobby Actions -->
+            <form id="join-form" action="{{ url_for('lobby_action') }}" method="POST">
+                <h2>Create or Join a Game</h2>
+                
+                <div class="form-group">
+                    <label>1. Select a Topic</label>
+                    <div class="topic-selector">
+                        {% for topic in topics %}
+                        <label>
+                            <input type="radio" name="topic" value="{{ topic }}" {% if loop.first %}checked{% endif %}>
+                            <span>{{ topic }}</span>
+                        </label>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <div class="room-actions">
+                    <div class="create-new">
+                        <h3>Create New Room</h3>
+                        <button type="submit" name="action" value="create" class="btn btn-primary">Create Room</button>
+                    </div>
+                    
+                    <div class="join-existing">
+                        <h3>Join Existing Room</h3>
+                        <input type="text" name="room_code" placeholder="Enter Room Code (e.g., ABC123)" maxlength="6" oninput="this.value = this.value.toUpperCase()">
+                        <button type="submit" name="action" value="join" class="btn btn-secondary">Join Room</button>
+                    </div>
+                </div>
+            </form>
+            
+        </div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz Game</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <!-- Include Socket.IO client library -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.7.2/socket.io.min.js"></script>
+</head>
+<body>
+    <div class="game-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <h2>Room Code: <b>{{ room_code }}</b></h2>
+            <h3>Topic: {{ room_topic }}</h3>
+            
+            <button id="start-game-btn" class="btn btn-primary">Start Game</button>
+
+            <div id="player-list-container">
+                <h2>Players</h2>
+                <div id="player-list">
+                    <!-- Player cards will be injected here by JS -->
+                </div>
+            </div>
+
+            <div class="invite-box">
+                <h2>Invite Friends</h2>
+                <div class="form-group">
+                    <input type="text" id="invite-user-id" placeholder="Enter User ID">
+                    <button id="invite-btn" class="btn btn-secondary btn-sm">Send Invite</button>
+                    <p id="invite-status" style="font-size: 14px; margin-top: 10px;"></p>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            
+            <!-- Waiting Screen -->
+            <div id="waiting-screen" class="game-screen active">
+                <h2 style="text-align: center;">Waiting for host to start the game...</h2>
+                <p style="text-align: center;">Share the room code <b>{{ room_code }}</b> with your friends!</p>
+            </div>
+
+            <!-- Question Screen -->
+            <div id="question-screen" class="game-screen">
+                <div class="question-header">
+                    <span id="question-counter">Question 1/5</span>
+                    <div class="timer">
+                        <div id="timer-bar"></div>
+                    </div>
+                </div>
+                <div id="question-content">
+                    <h2 id="question-text">What is the question?</h2>
+                    <img id="question-image" src="" alt="Question Image" style="display: none;">
+                </div>
+                <div id="options-grid">
+                    <!-- Option buttons will be injected here by JS -->
+                </div>
+            </div>
+
+            <!-- Result Screen (Between questions) -->
+            <div id="result-screen" class="game-screen">
+                <h2 id="result-title">Time's Up!</h2>
+                <p>The correct answer was: <strong id="correct-answer-text"></strong></p>
+                <p style="margin-top: 20px;">Next question coming up...</p>
+            </div>
+
+            <!-- Leaderboard Screen (End of game) -->
+            <div id="leaderboard-screen" class="game-screen">
+                <h2>Game Over!</h2>
+                <h3>Final Scores:</h3>
+                <ol id="leaderboard-list">
+                    <!-- Leaderboard will be injected here by JS -->
+                </ol>
+                <a href="{{ url_for('lobby') }}" class="btn btn-primary" style="margin-top: 20px;">Back to Lobby</a>
+            </div>
+
+        </main>
+    </div>
+
+    <!-- JavaScript -->
+    <script>
+        // Pass Flask variables to JavaScript
+        const ROOM_CODE = "{{ room_code }}";
+    </script>
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>
